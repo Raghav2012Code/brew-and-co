@@ -51,7 +51,7 @@ export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       const saved = window.localStorage.getItem(BRAND_STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (parsed && typeof parsed === 'object' && parsed.brandName) {
+        if (parsed && typeof parsed === 'object' && typeof parsed.brandName === 'string') {
           return { ...DEFAULT_PROFILE, ...parsed };
         }
       }

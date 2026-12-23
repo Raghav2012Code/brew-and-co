@@ -10,7 +10,7 @@ const TODAY_TASTING_SPECIMENS = [
 export const HeroSection = () => {
 
   return (
-    <section className="relative overflow-hidden border-b border-hairline dark:border-dark-hairline bg-paper dark:bg-dark-canvas transition-colors">
+    <section id="hero" className="relative overflow-hidden border-b border-hairline dark:border-dark-hairline bg-paper dark:bg-dark-canvas transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-8 py-10 sm:py-18 lg:py-24 relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
           

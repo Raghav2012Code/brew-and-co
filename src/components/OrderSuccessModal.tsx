@@ -18,37 +18,51 @@ export const OrderSuccessModal: React.FC = () => {
     return liveOrders.find((o) => o.orderId === activeOrder.orderId) || activeOrder;
   }, [activeOrder, liveOrders]);
 
-  const [secondsRemaining, setSecondsRemaining] = useState(0);
-
   const orderId = currentOrder?.orderId;
   const orderStatus = currentOrder?.status;
   const prepMinutes = currentOrder?.prepMinutes;
+  const isFinished = orderStatus === 'ready' || orderStatus === 'completed';
+  const initialSeconds = isFinished ? 0 : resolvePrepSeconds(prepMinutes);
+
+  // Countdown state is tagged with the order it belongs to, so a status change
+  // never resets it and a newly opened order never shows a stale 0 ("Ready!").
+  const [countdown, setCountdown] = useState<{ orderId?: string; seconds: number }>({
+    orderId,
+    seconds: initialSeconds,
+  });
 
   useEffect(() => {
     if (!orderId) return;
-
-    if (orderStatus === 'ready' || orderStatus === 'completed') {
-      setSecondsRemaining(0);
+    if (isFinished) {
+      setCountdown({ orderId, seconds: 0 });
       return;
     }
+    setCountdown((prev) =>
+      prev.orderId === orderId ? prev : { orderId, seconds: resolvePrepSeconds(prepMinutes) }
+    );
+  }, [orderId, isFinished, prepMinutes]);
 
-    const initialSeconds = resolvePrepSeconds(prepMinutes);
-    setSecondsRemaining(initialSeconds);
-
+  useEffect(() => {
+    if (!orderId || isFinished) return;
     const timer = setInterval(() => {
-      setSecondsRemaining((prev) => {
-        if (prev <= 1) {
+      setCountdown((prev) => {
+        if (prev.orderId !== orderId) {
           clearInterval(timer);
-          return 0;
+          return prev;
         }
-        return prev - 1;
+        if (prev.seconds <= 1) {
+          clearInterval(timer);
+          return { orderId, seconds: 0 };
+        }
+        return { orderId, seconds: prev.seconds - 1 };
       });
     }, 1000);
-
     return () => {
       clearInterval(timer);
     };
-  }, [orderId, orderStatus, prepMinutes]);
+  }, [orderId, isFinished]);
+
+  const secondsRemaining = countdown.orderId === orderId ? countdown.seconds : initialSeconds;
 
   const prepStage = useMemo(() => {
     const status = currentOrder?.status;

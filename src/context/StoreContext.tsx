@@ -617,27 +617,23 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   // Sync activeOrder in updateOrderStatus so receipt modal updates in real time
   const updateOrderStatus = useCallback((orderId: string, nextStatus: OrderStatus) => {
+    const chimeOnReady =
+      nextStatus === 'ready' &&
+      liveOrders.some((order) => order?.orderId === orderId && order.status !== 'ready');
     setLiveOrders((prev) =>
       Array.isArray(prev)
-        ? prev.map((order) => {
-            if (order?.orderId === orderId) {
-              if (nextStatus === 'ready') {
-                playBaristaChime('ready');
-              }
-              return { ...order, status: nextStatus };
-            }
-            return order;
-          })
+        ? prev.map((order) => (order?.orderId === orderId ? { ...order, status: nextStatus } : order))
         : []
     );
-
     setActiveOrder((prev) => {
       if (prev && prev.orderId === orderId) {
         return { ...prev, status: nextStatus };
       }
       return prev;
     });
-  }, []);
+    // Side effect stays outside the state updater (updaters run twice in StrictMode).
+    if (chimeOnReady) playBaristaChime('ready');
+  }, [liveOrders]);
 
   const clearCompletedOrders = useCallback(() => {
     setLiveOrders((prev) => (Array.isArray(prev) ? prev.filter((o) => o?.status !== 'completed') : []));

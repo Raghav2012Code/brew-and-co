@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback } from 'react';
+import React, { useState, useMemo, useCallback, useEffect } from 'react';
 import { Trash2, Plus, Minus, ShoppingBag, Sparkles, Zap } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { useSubscription } from '../context/SubscriptionContext';
@@ -29,6 +29,11 @@ export const CartDrawer: React.FC = () => {
   const [pickupName, setPickupName] = useState('');
   const [tipPercent, setTipPercent] = useState(15);
   const [applyFreeDrink, setApplyFreeDrink] = useState(false);
+
+  // Once the reward balance is gone the opt-in must not carry over silently.
+  useEffect(() => {
+    if ((freeDrinksAvailable || 0) <= 0) setApplyFreeDrink(false);
+  }, [freeDrinksAvailable]);
 
   const rawSubtotal = useMemo(() => (cart || []).reduce((sum: number, item: any) => sum + (item?.unitPrice || 0) * (item?.quantity || 1), 0), [cart]);
 
@@ -63,6 +68,7 @@ export const CartDrawer: React.FC = () => {
         tipAmount: calculatedTip,
         appliedFreeDrink: applyFreeDrink && freeDrinksAvailable > 0 && discountAmount > 0,
       });
+      setApplyFreeDrink(false);
 
       // Atomic subscription commit: only commit subscriptions after placeOrder succeeds
       let registeredCount = 0;

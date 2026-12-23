@@ -20,7 +20,9 @@ export class ErrorBoundary extends Component {
       Object.keys(localStorage).forEach((k) => {
         if (k.startsWith('brew_co_')) localStorage.removeItem(k);
       });
-      sessionStorage.clear();
+      Object.keys(sessionStorage).forEach((k) => {
+        if (k.startsWith('brew_co_')) sessionStorage.removeItem(k);
+      });
     } catch {}
     window.location.reload();
   };

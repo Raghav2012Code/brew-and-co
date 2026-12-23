@@ -51,6 +51,8 @@ export const BaristaQueueModal: React.FC = () => {
         const grams = sub.bagSizeId === '1kg' ? 1000 : sub.bagSizeId === '500g' ? 500 : 250;
         const subQuantity = sub.quantity || 1;
         const totalRoastedGrams = grams * subQuantity * cadenceMultiplier;
+        // Bags and grinds are on the same weekly-equivalent basis as the weight.
+        const weeklyQuantity = subQuantity * cadenceMultiplier;
         // 15.2% shrinkage compensation: Green = Roasted / (1 - 0.152)
         const requiredGreenGrams = totalRoastedGrams / (1 - 0.152);
 
@@ -69,9 +71,9 @@ export const BaristaQueueModal: React.FC = () => {
 
         manifestByBean[sub.beanId].totalRoastedGrams += totalRoastedGrams;
         manifestByBean[sub.beanId].requiredGreenGrams += requiredGreenGrams;
-        manifestByBean[sub.beanId].bagsCount += subQuantity;
+        manifestByBean[sub.beanId].bagsCount += weeklyQuantity;
         manifestByBean[sub.beanId].grinds[sub.grindName] =
-          (manifestByBean[sub.beanId].grinds[sub.grindName] || 0) + subQuantity;
+          (manifestByBean[sub.beanId].grinds[sub.grindName] || 0) + weeklyQuantity;
       });
 
     return {
